@@ -85,9 +85,9 @@
   <div class="eli5-box">
     <h2>👶 How to use this App</h2>
     <p style="margin:0; font-size:0.95rem; color:var(--muted);">
-      <strong>1. Setup:</strong> Paste your free API key in the green box below so the app can pull live stats.<br>
+      <strong>1. Setup:</strong> Paste your free API-SPORTS key in the green box below.<br>
       <strong>2. Step 1 (Before Match):</strong> Generate the baseline prompt and paste it into ChatGPT/Claude. Paste the AI's reply back into this app.<br>
-      <strong>3. Step 2 (Live Match):</strong> During the game, click the <strong>⚡ Auto-Fetch</strong> button. It pulls live possession and shots into your prompt. Copy it to the AI.<br>
+      <strong>3. Step 2 (Live Match):</strong> During the game, click the <strong>⚡ Auto-Fetch Stats</strong> button. It pulls live possession and shots into your prompt. Copy the prompt to the AI.<br>
       <strong>4. Step 3 (Trap Check):</strong> Copy the final prompt to force the AI to double-check its own logic before you bet.
     </p>
   </div>
@@ -98,7 +98,7 @@
       <input type="text" id="apiKey" placeholder="Paste your free API-SPORTS key here..." oninput="saveKey()" style="border-color: var(--success);">
     </div>
     <p style="margin: 0.5rem 0 0 0; font-size: 0.8rem; color: var(--muted);">
-      Get a free key at <a href="https://api-sports.io/" target="_blank" style="color: #60a5fa;">api-sports.io</a>. No credit card required. The key saves locally on your device.
+      Get a free key at <a href="https://api-sports.io/" target="_blank" style="color: #60a5fa;">api-sports.io</a>. The key saves locally to your browser and never touches a server.
     </p>
   </div>
 
@@ -161,7 +161,7 @@
             <option value="Favorite scored an early goal">Favorite scored an early goal</option>
             <option value="Underdog scored an early goal">Underdog scored an early goal</option>
             <option value="Heavy Underdog Pressure / Winning Corners">Heavy Underdog Pressure / Corners</option>
-            <option value="Unexpected Red Card or Critical Injury">Unexpected Red Card or Injury</option>
+            <option value="Unexpected Red Card or Critical Injury">Unexpected Red Card or Critical Injury</option>
           </select>
         </div>
       </div>
@@ -187,4 +187,214 @@
   </div>
 
   <div id="step3" class="step-container">
-    <div class="
+    <div class="section-panel">
+      <h3>Step 3: The Risk Auditor (Run before placing a bet)</h3>
+      
+      <label>Copy this final prompt into your AI conversation to challenge its logic:</label>
+      <textarea id="prompt3" class="prompt-box" readonly></textarea>
+      <button onclick="copyToClipboard('prompt3', this)">📋 Copy Step 3 Prompt</button>
+
+      <button class="next-btn" style="background: var(--bg); color: var(--text); border: 1px solid var(--border);" onclick="resetWizard()">⟲ Reset Pipeline for Next Match</button>
+    </div>
+  </div>
+
+  <script>
+    const teams = [
+      "Argentina", "Brazil", "France", "England", "Spain", "Germany", 
+      "Portugal", "Netherlands", "Italy", "Belgium", "USA", "Mexico", 
+      "Canada", "Uruguay", "Colombia", "Japan", "South Korea", "Morocco", "South Africa"
+    ];
+
+    window.onload = function() {
+      // Load saved API Key
+      document.getElementById('apiKey').value = localStorage.getItem('apiSportsKey') || '';
+
+      const selectA = document.getElementById('teamA');
+      const selectB = document.getElementById('teamB');
+      teams.sort().forEach(team => {
+        selectA.add(new Option(team, team)); 
+        selectB.add(new Option(team, team));
+      });
+      selectA.value = "Mexico"; selectB.value = "South Africa";
+      generateStep1();
+    };
+
+    function saveKey() {
+      localStorage.setItem('apiSportsKey', document.getElementById('apiKey').value.trim());
+    }
+
+    // Live API Data Fetching Logic
+    async function fetchLiveStats() {
+      const key = document.getElementById('apiKey').value.trim();
+      const statsBox = document.getElementById('liveStats');
+      const teamA = document.getElementById('teamA').value;
+
+      if (!key) {
+        alert("DEMO MODE: No API key found. Inserting simulated live data so you can see how it works.\\n\\nGet a free key from api-sports.io to pull real matches.");
+        statsBox.value = `[SIMULATED DATA] - Live Match Data for ${teamA}:\\nScore: 1 - 0\\nPossession: 62% - 38%\\nShots on Target: 5 - 1\\nCorners: 4 - 2\\nDangerous Attacks: 45 - 20`;
+        generateStep2();
+        return;
+      }
+
+      statsBox.value = "Connecting to API-SPORTS...\\nSearching for live matches...";
+      
+      try {
+        const res = await fetch("https://v3.football.api-sports.io/fixtures?live=all", {
+          headers: { "x-apisports-key": key }
+        });
+        const json = await res.json();
+        
+        if (json.errors && Object.keys(json.errors).length > 0) {
+          statsBox.value = "API Error: " + JSON.stringify(json.errors);
+          return;
+        }
+
+        const match = json.response.find(m => m.teams.home.name.includes(teamA) || m.teams.away.name.includes(teamA));
+        
+        if (match) {
+          const fixId = match.fixture.id;
+          const statsRes = await fetch(`https://v3.football.api-sports.io/fixtures/statistics?fixture=${fixId}`, {
+            headers: { "x-apisports-key": key }
+          });
+          const statsJson = await statsRes.json();
+          
+          let formatted = `Live Score: ${match.goals.home} - ${match.goals.away}\\nMatch Minute: ${match.fixture.status.elapsed}'\\n\\n`;
+          if(statsJson.response.length > 0) {
+             formatted += JSON.stringify(statsJson.response, null, 2);
+          } else {
+             formatted += "No advanced stats published by the API yet.";
+          }
+          statsBox.value = formatted;
+        } else {
+          statsBox.value = `No live match found for ${teamA} right now.\\n(Note: The API requires the match to be actively playing to pull live data).`;
+        }
+        generateStep2();
+      } catch (e) {
+        statsBox.value = "Network Error: " + e.message;
+      }
+    }
+
+    function toggleCustomTime() {
+      const isCustom = document.getElementById('matchTime').value === 'custom';
+      document.getElementById('customTimeWrap').style.display = isCustom ? 'flex' : 'none';
+      generateStep2();
+    }
+
+    function goToStep(stepNum) {
+      if (stepNum === 2 && document.getElementById('aiResponse1').value.trim() === "") {
+        alert("Paste the AI's Pre-Match Baseline response first."); return;
+      }
+      if (stepNum === 3 && document.getElementById('aiResponse2').value.trim() === "") {
+        alert("Paste the AI's Step 2 prediction first."); return;
+      }
+
+      document.querySelectorAll('.step-container').forEach(el => el.classList.remove('active'));
+      document.getElementById('step' + stepNum).classList.add('active');
+
+      document.getElementById('dot1').classList.toggle('active', stepNum >= 1);
+      document.getElementById('dot2').classList.toggle('active', stepNum >= 2);
+      document.getElementById('dot3').classList.toggle('active', stepNum >= 3);
+
+      if (stepNum === 2) generateStep2();
+      if (stepNum === 3) generateStep3();
+      window.scrollTo(0,0);
+    }
+
+    function resetWizard() {
+      document.getElementById('aiResponse1').value = "";
+      document.getElementById('aiResponse2').value = "";
+      document.getElementById('liveStats').value = "";
+      goToStep(1);
+    }
+
+    function generateStep1() {
+      const tA = document.getElementById('teamA').value;
+      const tB = document.getElementById('teamB').value;
+      
+      document.getElementById('prompt1').value = `<Role>Cold, Objective Football Tactical Quant</Role>
+<Task>Browse the live web for verified starting XIs, tactical formations, and official injury reports from the last 24 hours for [ ${tA} ] vs [ ${tB} ].</Task> 
+
+<Output_Format>
+1. <Tactical_Matchup>: Map out the literal formation overlap and structural dynamics.
+2. <Verified_Mismatch_Zones>: Identify potential structural deficits on the pitch based ONLY on verified tournament lineups today.
+</Output_Format>
+
+<Hard_Constraints>
+- If starting lineups are not explicitly published or officially confirmed yet, output "LINEUPS UNPUBLISHED" and stop executing entirely. Do not guess.
+- If any structural variable is absent from your live web navigation, label it explicitly as "DATA DEARTH: [Variable Name]".
+- Treat both national squads with absolute emotional detachment. Provide zero conversational fluff.
+</Hard_Constraints>`;
+    }
+
+    function generateStep2() {
+      let time = document.getElementById('matchTime').value;
+      time = (time === 'custom') ? document.getElementById('customTime').value + " Minutes" : (time !== 'Halftime' ? time + " Minutes" : time);
+      
+      const state = document.getElementById('gameState').value;
+      const stats = document.getElementById('liveStats').value || "No API stats pulled. Rely strictly on the Eye-Test State.";
+      const aiBaseline = document.getElementById('aiResponse1').value.substring(0, 500) + "...";
+
+      document.getElementById('prompt2').value = `<Role>In-Play Math Engine</Role>
+<Context>
+Read your previous verified match baseline: "${aiBaseline}"
+</Context>
+
+<Task>Evaluate the mathematical properties of this fixture.</Task>
+
+<Live_Data>
+- Match Time: ${time}
+- Eye-Test Logged by User: ${state}
+- Live JSON Stats Feed: ${stats}
+</Live_Data>
+
+<Output_Format>
+1. <Math_Scratchpad>: Show your step-by-step statistical reasoning. Calculate implied probabilities comparing the Live JSON stats vs the baseline.
+2. <Hard_Deviation>: Quantify how the live scenario directly conflicts with the baseline.
+3. <Momentum_Variance>: Mathematically determine if the user-logged pressure is a high-value threat or low-value noise based on the JSON stats.
+4. <Final_Prediction>: Output the single highest-probability in-play betting market event for the next 15 minutes, attaching a strict confidence percentage.
+</Output_Format>
+
+<Negative_Example>
+"The underdog is showing incredible heart. Because they are pressing so heavily, the next goal will likely come from them."
+<Why_It_Is_Bad>Relies on emotional narratives ("heart") and assumes pressure equals high-value scoring chances without citing the live JSON data.</Why_It_Is_Bad>
+</Negative_Example>
+
+<Hard_Constraints>
+- BANNED PHRASES: "deserves to win", "unlucky", "playing with heart", "due for a goal", "anything can happen".
+- ANTI-BIAS LOCK: Do not instinctively validate the user's "Eye-Test". If the user indicates "Heavy Pressure" but the JSON stats show weak zone conversion or 0 shots on target, openly challenge the input and define the pressure as a low-value fluke.
+</Hard_Constraints>`;
+    }
+
+    function generateStep3() {
+      const aiPrediction = document.getElementById('aiResponse2').value.substring(0, 500) + "...";
+      
+      document.getElementById('prompt3').value = `<Role>Adversarial Risk Auditor</Role>
+<Context>
+Your engine previously outputted the following prediction matrix: "${aiPrediction}"
+</Context>
+
+<Task>Run an aggressive, destructive audit on that specific prediction. Assume the hypothesis is flawed and engineered as a targeted trap designed to destroy capital.</Task>
+
+<Output_Format>
+1. <Confirmation_Bias_Exposure>: Pinpoint exactly where your previous step fell victim to sycophancy or placed too much structural weight on the user's real-time input.
+2. <Statistical_Variance>: Detail the specific low-probability outlier event most likely to invalidate your prediction.
+3. <Final_Risk_Code>: Output exclusively "GREEN LIGHT", "YELLOW LIGHT", or "RED LIGHT" alongside a one-sentence mathematical justification.
+</Output_Format>
+
+<Hard_Constraints>
+- BANNED PHRASES: "might be right", "could go either way", "safe bet".
+- If the evaluated prediction contains unquantified assertions or relies heavily on narrative assumptions over strict probability trends, you must default to a RED LIGHT assessment. Do not protect the structural ego of the previous response phase.
+</Hard_Constraints>`;
+    }
+
+    function copyToClipboard(id, btn) {
+      navigator.clipboard.writeText(document.getElementById(id).value).then(() => {
+        const text = btn.innerText;
+        btn.innerText = "✓ Copied!"; 
+        btn.classList.add("success");
+        setTimeout(() => { btn.innerText = text; btn.classList.remove("success"); }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
