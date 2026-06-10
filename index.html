@@ -15,73 +15,47 @@
       --accent-hover: #2563eb; 
       --success: #22c55e; 
       --warning: #f59e0b;
+      --danger: #ef4444;
     }
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      background-color: var(--bg); 
-      color: var(--text);
-      line-height: 1.6; 
-      padding: 2rem; 
-      max-width: 800px; 
-      margin: 0 auto;
+      background-color: var(--bg); color: var(--text);
+      line-height: 1.6; padding: 2rem; max-width: 850px; margin: 0 auto;
     }
     h1, h2, h3 { color: #fff; margin-top: 0; }
     
-    /* Wizard Steps Navigation Panels */
     .step-container { display: none; animation: fadeIn 0.3s ease-in-out; }
     .step-container.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* ELI5 Informational Box */
     .eli5-box {
-      background: rgba(59, 130, 246, 0.1); 
-      border: 1px solid var(--accent);
-      padding: 1.5rem; 
-      border-radius: 8px; 
-      margin-bottom: 2rem;
+      background: rgba(59, 130, 246, 0.1); border: 1px solid var(--accent);
+      padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;
     }
     .eli5-box h2 { font-size: 1.2rem; color: #60a5fa; margin-bottom: 0.5rem; }
 
-    /* UI Structural Components */
     .section-panel {
-      background: var(--panel); 
-      border: 1px solid var(--border);
-      padding: 1.5rem; 
-      border-radius: 8px; 
-      margin-bottom: 1.5rem;
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;
     }
     .control-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: flex-end; }
-    .control-group { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; min-width: 200px; }
+    .control-group { display: flex; flex-direction: column; gap: 0.35rem; flex: 1; min-width: 200px; }
     label { font-size: 0.85rem; font-weight: bold; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
     
     select, input, textarea {
-      width: 100%; 
-      padding: 0.75rem; 
-      background: var(--bg); 
-      color: var(--text);
-      border: 1px solid var(--border); 
-      border-radius: 4px; 
-      font-size: 1rem; 
-      outline: none; 
-      box-sizing: border-box;
+      width: 100%; padding: 0.75rem; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 4px; font-size: 0.95rem; outline: none; box-sizing: border-box;
     }
     select:focus, input:focus, textarea:focus { border-color: var(--accent); }
     
-    /* Code Output Design styling */
-    .prompt-box { height: 220px; background: #020617; color: #38bdf8; font-family: monospace; resize: vertical; margin-bottom: 1rem; }
-    .ai-paste-box { height: 120px; border-color: var(--warning); margin-bottom: 1rem; background: rgba(245, 158, 11, 0.05); }
+    .prompt-box { height: 260px; background: #020617; color: #38bdf8; font-family: monospace; font-size: 0.85rem; resize: vertical; margin-bottom: 1rem; border-left: 3px solid var(--accent); }
+    .ai-paste-box { height: 140px; border-color: var(--warning); margin-bottom: 1rem; background: rgba(245, 158, 11, 0.05); }
     .ai-paste-box::placeholder { color: rgba(245, 158, 11, 0.5); }
+    .stats-paste-box { height: 80px; border-color: var(--success); margin-bottom: 1rem; background: rgba(34, 197, 94, 0.05); }
     
     button {
-      background: var(--accent); 
-      color: white; 
-      border: none;
-      padding: 0.75rem 1.5rem; 
-      font-size: 1rem; 
-      font-weight: bold;
-      border-radius: 4px; 
-      cursor: pointer; 
-      transition: background 0.2s;
+      background: var(--accent); color: white; border: none; padding: 0.75rem 1.5rem; 
+      font-size: 1rem; font-weight: bold; border-radius: 4px; cursor: pointer; transition: background 0.2s;
     }
     button:hover { background: var(--accent-hover); }
     button.success { background: var(--success); }
@@ -90,7 +64,6 @@
     
     #customTimeWrap { display: none; }
     
-    /* Progress Pipeline Markers */
     .progress { display: flex; gap: 0.5rem; margin-bottom: 2rem; }
     .dot { height: 8px; flex: 1; background: var(--border); border-radius: 4px; transition: 0.3s; }
     .dot.active { background: var(--accent); }
@@ -98,25 +71,22 @@
 </head>
 <body>
 
-  <h1>🏆 2026 World Cup AI Betting Chain</h1>
+  <h1>🏆 2026 World Cup Enterprise Quant</h1>
 
   <div class="eli5-box">
     <h2>👶 How this works (Read this first)</h2>
     <p style="margin:0; font-size:0.95rem; color:var(--muted);">
-      Think of the AI as a super-smart robot that is completely blind. It cannot see your TV, and it easily turns into a "yes-man" that agrees with whatever you say. To get real predictions that don't lose money, we must follow these steps carefully without skipping ahead.
+      This tool uses <strong>XML Tagging</strong> and <strong>Banned Phrases</strong> to force the AI to act like a cold, unfeeling calculator. Never let the AI search for live stats during the game—it is too slow. Instead, copy the raw stats from Google or Flashscore and dump them directly into Step 2. Follow the 3-step pipeline perfectly.
     </p>
   </div>
 
   <div class="progress">
-    <div class="dot active" id="dot1"></div>
-    <div class="dot" id="dot2"></div>
-    <div class="dot" id="dot3"></div>
+    <div class="dot active" id="dot1"></div><div class="dot" id="dot2"></div><div class="dot" id="dot3"></div>
   </div>
 
   <div id="step1" class="step-container active">
     <div class="section-panel">
       <h3>Step 1: Pre-Match Baseline (Run 1 hour before game)</h3>
-      <p style="color: var(--muted); font-size: 0.9rem;">Select the active teams to generate a prompt that forces the AI to look up verified starting lineups and check for recent tactical data.</p>
       
       <div class="control-row">
         <div class="control-group">
@@ -130,7 +100,7 @@
         </div>
       </div>
       
-      <label>1. Copy this prompt and paste it into ChatGPT or Claude:</label>
+      <label>1. Copy this prompt and paste it into ChatGPT/Claude:</label>
       <textarea id="prompt1" class="prompt-box" readonly></textarea>
       <button onclick="copyToClipboard('prompt1', this)">📋 Copy Step 1 Prompt</button>
 
@@ -145,22 +115,21 @@
   <div id="step2" class="step-container">
     <div class="section-panel">
       <h3>Step 2: The Live In-Play Quant (Run during the game)</h3>
-      <p style="color: var(--muted); font-size: 0.9rem;">The game is ongoing. Provide the dynamic match environment variables here to build the next operational context block.</p>
       
       <div class="control-row">
         <div class="control-group">
           <label>Match Time</label>
           <select id="matchTime" onchange="toggleCustomTime(); generateStep2()">
-            <option value="5">5 Minutes (Early Intent)</option>
-            <option value="20">20 Minutes (Tactical Settlement)</option>
-            <option value="30">30 Minutes (First Half Momentum)</option>
+            <option value="5">5 Min (Early Intent)</option>
+            <option value="20">20 Min (Tactical Settlement)</option>
+            <option value="30">30 Min (First Half Momentum)</option>
             <option value="Halftime">Halftime (Strategic Overhaul)</option>
-            <option value="60">60 Minutes (Fatigue & Subs)</option>
+            <option value="60">60 Min (Fatigue & Subs)</option>
             <option value="custom">Custom Minute...</option>
           </select>
         </div>
         <div class="control-group" id="customTimeWrap">
-          <label>Enter Custom Minute</label>
+          <label>Minute</label>
           <input type="number" id="customTime" value="67" oninput="generateStep2()">
         </div>
         <div class="control-group">
@@ -169,11 +138,15 @@
             <option value="0-0, Playing as Expected">0-0, Playing as Expected</option>
             <option value="Favorite scored an early goal">Favorite scored an early goal</option>
             <option value="Underdog scored an early goal">Underdog scored an early goal</option>
-            <option value="Heavy Underdog Pressure / Winning Corners">Heavy Underdog Pressure / Winning Corners</option>
-            <option value="Unexpected Red Card or Critical Injury">Unexpected Red Card or Critical Injury</option>
-            <option value="High-Intensity, End-to-End game">High-Intensity, End-to-End game</option>
+            <option value="Heavy Underdog Pressure / Winning Corners">Heavy Underdog Pressure / Corners</option>
+            <option value="Unexpected Red Card or Critical Injury">Unexpected Red Card or Injury</option>
           </select>
         </div>
+      </div>
+
+      <div class="control-group" style="margin-bottom: 1.5rem;">
+        <label style="color: var(--success);">Live Stats Dump (Optional but highly recommended)</label>
+        <textarea id="liveStats" class="stats-paste-box" placeholder="Highlight and paste the raw text from Google Scoreboard or Flashscore here (e.g. Possession 45% 55%, Shots 3 8)..." oninput="generateStep2()"></textarea>
       </div>
       
       <label>1. Copy this prompt into your ongoing AI conversation:</label>
@@ -191,7 +164,6 @@
   <div id="step3" class="step-container">
     <div class="section-panel">
       <h3>Step 3: The Risk Auditor (Run before placing a bet)</h3>
-      <p style="color: var(--muted); font-size: 0.9rem;">This forces the model to dismantle its own confirmation bias and evaluate the prediction through an adversarial lens.</p>
       
       <label>Copy this final prompt into your AI conversation to challenge its logic:</label>
       <textarea id="prompt3" class="prompt-box" readonly></textarea>
@@ -202,7 +174,6 @@
   </div>
 
   <script>
-    // 2026 Expansion Teams Configuration Array
     const teams = [
       "Argentina", "Brazil", "France", "England", "Spain", "Germany", 
       "Portugal", "Netherlands", "Italy", "Belgium", "USA", "Mexico", 
@@ -216,8 +187,7 @@
         selectA.add(new Option(team, team)); 
         selectB.add(new Option(team, team));
       });
-      selectA.value = "Mexico"; 
-      selectB.value = "South Africa";
+      selectA.value = "Mexico"; selectB.value = "South Africa";
       generateStep1();
     };
 
@@ -227,15 +197,12 @@
       generateStep2();
     }
 
-    // Step Pipeline Validation and Navigation Logic
     function goToStep(stepNum) {
       if (stepNum === 2 && document.getElementById('aiResponse1').value.trim() === "") {
-        alert("Verification Error: You must paste the AI's Pre-Match Baseline response into the box to initialize the context for Step 2.");
-        return;
+        alert("Paste the AI's Pre-Match Baseline response first."); return;
       }
       if (stepNum === 3 && document.getElementById('aiResponse2').value.trim() === "") {
-        alert("Verification Error: You must paste the AI's Step 2 prediction into the box to run the Risk Audit.");
-        return;
+        alert("Paste the AI's Step 2 prediction first."); return;
       }
 
       document.querySelectorAll('.step-container').forEach(el => el.classList.remove('active'));
@@ -247,78 +214,94 @@
 
       if (stepNum === 2) generateStep2();
       if (stepNum === 3) generateStep3();
-      
       window.scrollTo(0,0);
     }
 
     function resetWizard() {
       document.getElementById('aiResponse1').value = "";
       document.getElementById('aiResponse2').value = "";
+      document.getElementById('liveStats').value = "";
       goToStep(1);
     }
 
-    // Hardened Multi-Turn Prompt Strings
     function generateStep1() {
       const tA = document.getElementById('teamA').value;
       const tB = document.getElementById('teamB').value;
       
-      document.getElementById('prompt1').value = `ROLE: Cold, Objective Football Tactical Quant.
-TASK: Browse the live web for the verified starting XIs, tactical formations, and official injury reports from the last 24 hours for [ ${tA} ] vs [ ${tB} ]. 
+      document.getElementById('prompt1').value = `<Role>Cold, Objective Football Tactical Quant</Role>
+<Task>Browse the live web for verified starting XIs, tactical formations, and official injury reports from the last 24 hours for [ ${tA} ] vs [ ${tB} ].</Task> 
 
-OUTPUT CONFIGURATION: 
-1. Tactical Matchup: Map out the literal formation overlap and structural dynamics.
-2. Verified Mismatch Zones: Identify potential structural deficits on the pitch based ONLY on verified tournament lineups today.
+<Output_Format>
+1. <Tactical_Matchup>: Map out the literal formation overlap and structural dynamics.
+2. <Verified_Mismatch_Zones>: Identify potential structural deficits on the pitch based ONLY on verified tournament lineups today.
+</Output_Format>
 
-CRITICAL ANTI-HALLUCINATION GUARDRAILS:
-- If starting lineups are not explicitly published or officially confirmed yet, output "LINEUPS UNPUBLISHED" and stop executing entirely. Do not guess or interpolate lineups.
-- If any structural variable is absent from your live web navigation, label it explicitly as "DATA DEARTH: [Variable Name]" instead of estimating numbers or states.
-
-CRITICAL ANTI-SYCOPHANCY GUARDRAILS:
-- Do not favor a team because of historical legacy, media hype, or star profiles.
-- Treat both national squads with absolute emotional detachment. Provide zero conversational fluff or opening pleasantries.`;
+<Hard_Constraints>
+- If starting lineups are not explicitly published or officially confirmed yet, output "LINEUPS UNPUBLISHED" and stop executing entirely. Do not guess.
+- If any structural variable is absent from your live web navigation, label it explicitly as "DATA DEARTH: [Variable Name]".
+- Treat both national squads with absolute emotional detachment. Provide zero conversational fluff.
+</Hard_Constraints>`;
     }
 
     function generateStep2() {
-      const tA = document.getElementById('teamA').value;
-      const tB = document.getElementById('teamB').value;
-      const state = document.getElementById('gameState').value;
-      const aiBaseline = document.getElementById('aiResponse1').value.substring(0, 500) + "...";
-      
       let time = document.getElementById('matchTime').value;
-      if (time === 'custom') time = document.getElementById('customTime').value + " Minutes";
-      else if (time !== 'Halftime') time = time + " Minutes";
+      time = (time === 'custom') ? document.getElementById('customTime').value + " Minutes" : (time !== 'Halftime' ? time + " Minutes" : time);
+      
+      const state = document.getElementById('gameState').value;
+      const stats = document.getElementById('liveStats').value || "No raw stats provided. Rely strictly on game state.";
+      const aiBaseline = document.getElementById('aiResponse1').value.substring(0, 500) + "...";
 
-      document.getElementById('prompt2').value = `ROLE: In-Play Math Engine.
-CONTEXT: Read your previous verified match baseline: "${aiBaseline}"
+      document.getElementById('prompt2').value = `<Role>In-Play Math Engine</Role>
+<Context>
+Read your previous verified match baseline: "${aiBaseline}"
+</Context>
 
-TASK: Evaluate the mathematical properties of this fixture at exactly [ ${time} ] of play.
-LIVE EYE-TEST METRIC RECORDED BY USER: [ Current State: ${state} ]
+<Task>Evaluate the mathematical properties of this fixture.</Task>
 
-OUTPUT CONFIGURATION:
-1. Hard Deviation: Quantify how the live scenario directly conflicts with your initial pre-match structural baseline.
-2. Momentum Variance: Mathematically determine if the user-logged pressure represents a high-value threat or merely low-value statistical noise.
-3. Probability Matrix: Output the single highest-probability in-play betting market event for the next 15 minutes, attaching a strict confidence percentage.
+<Live_Data>
+- Match Time: ${time}
+- Eye-Test Logged by User: ${state}
+- Live Stats Dump: ${stats}
+</Live_Data>
 
-CRITICAL ANTI-SYCOPHANCY GUARDRAILS:
-- Anti-Bias Lock: Do not instinctively validate or agree with the user's "live eye-test" classification. If the user indicates "Heavy Underdog Pressure" but underlying structural parameters show weak zone conversion, openly challenge the input and define the pressure as a low-value fluke.
-- Never flatter or attempt to validate any implied betting trajectory. Act strictly as an unfeeling calculation matrix.`;
+<Output_Format>
+1. <Math_Scratchpad>: Show your step-by-step statistical reasoning. Calculate implied probabilities comparing the live data vs the baseline.
+2. <Hard_Deviation>: Quantify how the live scenario directly conflicts with the baseline.
+3. <Momentum_Variance>: Mathematically determine if the user-logged pressure is a high-value threat or low-value noise.
+4. <Final_Prediction>: Output the single highest-probability in-play betting market event for the next 15 minutes, attaching a strict confidence percentage.
+</Output_Format>
+
+<Negative_Example>
+"The underdog is showing incredible heart. Because they are pressing so heavily, the next goal will likely come from them."
+<Why_It_Is_Bad>Relies on emotional narratives ("heart") and assumes pressure equals high-value scoring chances without citing data.</Why_It_Is_Bad>
+</Negative_Example>
+
+<Hard_Constraints>
+- BANNED PHRASES: "deserves to win", "unlucky", "playing with heart", "due for a goal", "anything can happen".
+- ANTI-BIAS LOCK: Do not instinctively validate the user's "Eye-Test". If the user indicates "Heavy Pressure" but underlying stats show weak zone conversion, openly challenge the input and define the pressure as a low-value fluke.
+</Hard_Constraints>`;
     }
 
     function generateStep3() {
       const aiPrediction = document.getElementById('aiResponse2').value.substring(0, 500) + "...";
       
-      document.getElementById('prompt3').value = `ROLE: Adversarial Risk Auditor.
-CONTEXT: Your engine previously outputted the following predictive string: "${aiPrediction}"
+      document.getElementById('prompt3').value = `<Role>Adversarial Risk Auditor</Role>
+<Context>
+Your engine previously outputted the following prediction matrix: "${aiPrediction}"
+</Context>
 
-TASK: Run an aggressive, destructive audit on that specific prediction. Assume the hypothesis is flawed and engineered as a targeted trap designed to destroy capital.
+<Task>Run an aggressive, destructive audit on that specific prediction. Assume the hypothesis is flawed and engineered as a targeted trap designed to destroy capital.</Task>
 
-OUTPUT CONFIGURATION:
-1. Confirmation Bias Exposure: Pinpoint exactly where your previous step fell victim to sycophancy or placed too much structural weight on the user's real-time input.
-2. Statistical Variance: Detail the specific low-probability outlier event (e.g., set piece anomaly, sudden discipline issue) most likely to invalidate your prediction.
-3. Final Risk Code: Output exclusively "GREEN LIGHT", "YELLOW LIGHT", or "RED LIGHT" alongside a one-sentence mathematical justification.
+<Output_Format>
+1. <Confirmation_Bias_Exposure>: Pinpoint exactly where your previous step fell victim to sycophancy or placed too much structural weight on the user's real-time input.
+2. <Statistical_Variance>: Detail the specific low-probability outlier event most likely to invalidate your prediction.
+3. <Final_Risk_Code>: Output exclusively "GREEN LIGHT", "YELLOW LIGHT", or "RED LIGHT" alongside a one-sentence mathematical justification.
+</Output_Format>
 
-CRITICAL GUARDRAIL:
-- If the evaluated prediction contains unquantified assertions or relies heavily on narrative assumptions over strict probability trends, you must default to a RED LIGHT assessment. Do not attempt to protect the structural ego of the previous response phase.`;
+<Hard_Constraints>
+- BANNED PHRASES: "might be right", "could go either way", "safe bet".
+- If the evaluated prediction contains unquantified assertions or relies heavily on narrative assumptions over strict probability trends, you must default to a RED LIGHT assessment. Do not protect the structural ego of the previous response phase.
+</Hard_Constraints>`;
     }
 
     function copyToClipboard(id, btn) {
