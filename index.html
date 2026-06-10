@@ -14,6 +14,7 @@
       --accent: #3b82f6;
       --accent-hover: #2563eb; 
       --success: #22c55e; 
+      --success-hover: #16a34a;
       --warning: #f59e0b;
       --danger: #ef4444;
     }
@@ -28,16 +29,24 @@
     .step-container.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
+    /* ELI5 Informational Box */
     .eli5-box {
       background: rgba(59, 130, 246, 0.1); border: 1px solid var(--accent);
-      padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;
+      padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;
     }
     .eli5-box h2 { font-size: 1.2rem; color: #60a5fa; margin-bottom: 0.5rem; }
+
+    /* API Key Box */
+    .api-box {
+      background: rgba(34, 197, 94, 0.1); border: 1px solid var(--success);
+      padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;
+    }
 
     .section-panel {
       background: var(--panel); border: 1px solid var(--border);
       padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;
     }
+    
     .control-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: flex-end; }
     .control-group { display: flex; flex-direction: column; gap: 0.35rem; flex: 1; min-width: 200px; }
     label { font-size: 0.85rem; font-weight: bold; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
@@ -51,7 +60,7 @@
     .prompt-box { height: 260px; background: #020617; color: #38bdf8; font-family: monospace; font-size: 0.85rem; resize: vertical; margin-bottom: 1rem; border-left: 3px solid var(--accent); }
     .ai-paste-box { height: 140px; border-color: var(--warning); margin-bottom: 1rem; background: rgba(245, 158, 11, 0.05); }
     .ai-paste-box::placeholder { color: rgba(245, 158, 11, 0.5); }
-    .stats-paste-box { height: 80px; border-color: var(--success); margin-bottom: 1rem; background: rgba(34, 197, 94, 0.05); }
+    .stats-paste-box { height: 160px; border-color: var(--success); margin-bottom: 0.5rem; background: rgba(34, 197, 94, 0.05); font-family: monospace; font-size: 0.8rem;}
     
     button {
       background: var(--accent); color: white; border: none; padding: 0.75rem 1.5rem; 
@@ -59,11 +68,11 @@
     }
     button:hover { background: var(--accent-hover); }
     button.success { background: var(--success); }
+    button.success:hover { background: var(--success-hover); }
     button.next-btn { background: var(--warning); color: #000; width: 100%; margin-top: 1rem; font-size: 1.1rem; }
     button.next-btn:hover { background: #d97706; }
     
     #customTimeWrap { display: none; }
-    
     .progress { display: flex; gap: 0.5rem; margin-bottom: 2rem; }
     .dot { height: 8px; flex: 1; background: var(--border); border-radius: 4px; transition: 0.3s; }
     .dot.active { background: var(--accent); }
@@ -74,9 +83,22 @@
   <h1>🏆 2026 World Cup Enterprise Quant</h1>
 
   <div class="eli5-box">
-    <h2>👶 How this works (Read this first)</h2>
+    <h2>👶 How to use this App</h2>
     <p style="margin:0; font-size:0.95rem; color:var(--muted);">
-      This tool uses <strong>XML Tagging</strong> and <strong>Banned Phrases</strong> to force the AI to act like a cold, unfeeling calculator. Never let the AI search for live stats during the game—it is too slow. Instead, copy the raw stats from Google or Flashscore and dump them directly into Step 2. Follow the 3-step pipeline perfectly.
+      <strong>1. Setup:</strong> Paste your free API key in the green box below so the app can pull live stats.<br>
+      <strong>2. Step 1 (Before Match):</strong> Generate the baseline prompt and paste it into ChatGPT/Claude. Paste the AI's reply back into this app.<br>
+      <strong>3. Step 2 (Live Match):</strong> During the game, click the <strong>⚡ Auto-Fetch</strong> button. It pulls live possession and shots into your prompt. Copy it to the AI.<br>
+      <strong>4. Step 3 (Trap Check):</strong> Copy the final prompt to force the AI to double-check its own logic before you bet.
+    </p>
+  </div>
+
+  <div class="api-box">
+    <label style="color: var(--success);">🔑 API-SPORTS Key (100 Free Requests/Day)</label>
+    <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+      <input type="text" id="apiKey" placeholder="Paste your free API-SPORTS key here..." oninput="saveKey()" style="border-color: var(--success);">
+    </div>
+    <p style="margin: 0.5rem 0 0 0; font-size: 0.8rem; color: var(--muted);">
+      Get a free key at <a href="https://api-sports.io/" target="_blank" style="color: #60a5fa;">api-sports.io</a>. No credit card required. The key saves locally on your device.
     </p>
   </div>
 
@@ -145,8 +167,11 @@
       </div>
 
       <div class="control-group" style="margin-bottom: 1.5rem;">
-        <label style="color: var(--success);">Live Stats Dump (Optional but highly recommended)</label>
-        <textarea id="liveStats" class="stats-paste-box" placeholder="Highlight and paste the raw text from Google Scoreboard or Flashscore here (e.g. Possession 45% 55%, Shots 3 8)..." oninput="generateStep2()"></textarea>
+        <label style="color: var(--success); display: flex; justify-content: space-between; align-items: center;">
+          <span>Live API Data Feed</span>
+          <button class="success" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="fetchLiveStats()">⚡ Auto-Fetch Stats</button>
+        </label>
+        <textarea id="liveStats" class="stats-paste-box" placeholder="Click 'Auto-Fetch Stats' to pull live API data, or paste raw stats manually here..." oninput="generateStep2()"></textarea>
       </div>
       
       <label>1. Copy this prompt into your ongoing AI conversation:</label>
@@ -162,156 +187,4 @@
   </div>
 
   <div id="step3" class="step-container">
-    <div class="section-panel">
-      <h3>Step 3: The Risk Auditor (Run before placing a bet)</h3>
-      
-      <label>Copy this final prompt into your AI conversation to challenge its logic:</label>
-      <textarea id="prompt3" class="prompt-box" readonly></textarea>
-      <button onclick="copyToClipboard('prompt3', this)">📋 Copy Step 3 Prompt</button>
-
-      <button class="next-btn" style="background: var(--bg); color: var(--text); border: 1px solid var(--border);" onclick="resetWizard()">⟲ Reset Pipeline for Next Match</button>
-    </div>
-  </div>
-
-  <script>
-    const teams = [
-      "Argentina", "Brazil", "France", "England", "Spain", "Germany", 
-      "Portugal", "Netherlands", "Italy", "Belgium", "USA", "Mexico", 
-      "Canada", "Uruguay", "Colombia", "Japan", "South Korea", "Morocco", "South Africa"
-    ];
-
-    window.onload = function() {
-      const selectA = document.getElementById('teamA');
-      const selectB = document.getElementById('teamB');
-      teams.sort().forEach(team => {
-        selectA.add(new Option(team, team)); 
-        selectB.add(new Option(team, team));
-      });
-      selectA.value = "Mexico"; selectB.value = "South Africa";
-      generateStep1();
-    };
-
-    function toggleCustomTime() {
-      const isCustom = document.getElementById('matchTime').value === 'custom';
-      document.getElementById('customTimeWrap').style.display = isCustom ? 'flex' : 'none';
-      generateStep2();
-    }
-
-    function goToStep(stepNum) {
-      if (stepNum === 2 && document.getElementById('aiResponse1').value.trim() === "") {
-        alert("Paste the AI's Pre-Match Baseline response first."); return;
-      }
-      if (stepNum === 3 && document.getElementById('aiResponse2').value.trim() === "") {
-        alert("Paste the AI's Step 2 prediction first."); return;
-      }
-
-      document.querySelectorAll('.step-container').forEach(el => el.classList.remove('active'));
-      document.getElementById('step' + stepNum).classList.add('active');
-
-      document.getElementById('dot1').classList.toggle('active', stepNum >= 1);
-      document.getElementById('dot2').classList.toggle('active', stepNum >= 2);
-      document.getElementById('dot3').classList.toggle('active', stepNum >= 3);
-
-      if (stepNum === 2) generateStep2();
-      if (stepNum === 3) generateStep3();
-      window.scrollTo(0,0);
-    }
-
-    function resetWizard() {
-      document.getElementById('aiResponse1').value = "";
-      document.getElementById('aiResponse2').value = "";
-      document.getElementById('liveStats').value = "";
-      goToStep(1);
-    }
-
-    function generateStep1() {
-      const tA = document.getElementById('teamA').value;
-      const tB = document.getElementById('teamB').value;
-      
-      document.getElementById('prompt1').value = `<Role>Cold, Objective Football Tactical Quant</Role>
-<Task>Browse the live web for verified starting XIs, tactical formations, and official injury reports from the last 24 hours for [ ${tA} ] vs [ ${tB} ].</Task> 
-
-<Output_Format>
-1. <Tactical_Matchup>: Map out the literal formation overlap and structural dynamics.
-2. <Verified_Mismatch_Zones>: Identify potential structural deficits on the pitch based ONLY on verified tournament lineups today.
-</Output_Format>
-
-<Hard_Constraints>
-- If starting lineups are not explicitly published or officially confirmed yet, output "LINEUPS UNPUBLISHED" and stop executing entirely. Do not guess.
-- If any structural variable is absent from your live web navigation, label it explicitly as "DATA DEARTH: [Variable Name]".
-- Treat both national squads with absolute emotional detachment. Provide zero conversational fluff.
-</Hard_Constraints>`;
-    }
-
-    function generateStep2() {
-      let time = document.getElementById('matchTime').value;
-      time = (time === 'custom') ? document.getElementById('customTime').value + " Minutes" : (time !== 'Halftime' ? time + " Minutes" : time);
-      
-      const state = document.getElementById('gameState').value;
-      const stats = document.getElementById('liveStats').value || "No raw stats provided. Rely strictly on game state.";
-      const aiBaseline = document.getElementById('aiResponse1').value.substring(0, 500) + "...";
-
-      document.getElementById('prompt2').value = `<Role>In-Play Math Engine</Role>
-<Context>
-Read your previous verified match baseline: "${aiBaseline}"
-</Context>
-
-<Task>Evaluate the mathematical properties of this fixture.</Task>
-
-<Live_Data>
-- Match Time: ${time}
-- Eye-Test Logged by User: ${state}
-- Live Stats Dump: ${stats}
-</Live_Data>
-
-<Output_Format>
-1. <Math_Scratchpad>: Show your step-by-step statistical reasoning. Calculate implied probabilities comparing the live data vs the baseline.
-2. <Hard_Deviation>: Quantify how the live scenario directly conflicts with the baseline.
-3. <Momentum_Variance>: Mathematically determine if the user-logged pressure is a high-value threat or low-value noise.
-4. <Final_Prediction>: Output the single highest-probability in-play betting market event for the next 15 minutes, attaching a strict confidence percentage.
-</Output_Format>
-
-<Negative_Example>
-"The underdog is showing incredible heart. Because they are pressing so heavily, the next goal will likely come from them."
-<Why_It_Is_Bad>Relies on emotional narratives ("heart") and assumes pressure equals high-value scoring chances without citing data.</Why_It_Is_Bad>
-</Negative_Example>
-
-<Hard_Constraints>
-- BANNED PHRASES: "deserves to win", "unlucky", "playing with heart", "due for a goal", "anything can happen".
-- ANTI-BIAS LOCK: Do not instinctively validate the user's "Eye-Test". If the user indicates "Heavy Pressure" but underlying stats show weak zone conversion, openly challenge the input and define the pressure as a low-value fluke.
-</Hard_Constraints>`;
-    }
-
-    function generateStep3() {
-      const aiPrediction = document.getElementById('aiResponse2').value.substring(0, 500) + "...";
-      
-      document.getElementById('prompt3').value = `<Role>Adversarial Risk Auditor</Role>
-<Context>
-Your engine previously outputted the following prediction matrix: "${aiPrediction}"
-</Context>
-
-<Task>Run an aggressive, destructive audit on that specific prediction. Assume the hypothesis is flawed and engineered as a targeted trap designed to destroy capital.</Task>
-
-<Output_Format>
-1. <Confirmation_Bias_Exposure>: Pinpoint exactly where your previous step fell victim to sycophancy or placed too much structural weight on the user's real-time input.
-2. <Statistical_Variance>: Detail the specific low-probability outlier event most likely to invalidate your prediction.
-3. <Final_Risk_Code>: Output exclusively "GREEN LIGHT", "YELLOW LIGHT", or "RED LIGHT" alongside a one-sentence mathematical justification.
-</Output_Format>
-
-<Hard_Constraints>
-- BANNED PHRASES: "might be right", "could go either way", "safe bet".
-- If the evaluated prediction contains unquantified assertions or relies heavily on narrative assumptions over strict probability trends, you must default to a RED LIGHT assessment. Do not protect the structural ego of the previous response phase.
-</Hard_Constraints>`;
-    }
-
-    function copyToClipboard(id, btn) {
-      navigator.clipboard.writeText(document.getElementById(id).value).then(() => {
-        const text = btn.innerText;
-        btn.innerText = "✓ Copied!"; 
-        btn.classList.add("success");
-        setTimeout(() => { btn.innerText = text; btn.classList.remove("success"); }, 2000);
-      });
-    }
-  </script>
-</body>
-</html>
+    <div class="
