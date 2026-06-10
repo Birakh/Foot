@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Football AI Prompt Builder</title>
+  <style>
+    :root {
+      --bg: #0f172a; --panel: #1e293b; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #3b82f6;
+      --accent-hover: #2563eb; --success: #22c55e; --warning: #f59e0b;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: var(--bg); color: var(--text);
+      line-height: 1.6; padding: 2rem; max-width: 800px; margin: 0 auto;
+    }
+    h1, h2, h3 { color: #fff; margin-top: 0; }
+    
+    /* Wizard Steps */
+    .step-container { display: none; animation: fadeIn 0.3s ease-in-out; }
+    .step-container.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* The ELI5 Guide Box */
+    .eli5-box {
+      background: rgba(59, 130, 246, 0.1); border: 1px solid var(--accent);
+      padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;
+    }
+    .eli5-box h2 { font-size: 1.2rem; color: #60a5fa; margin-bottom: 0.5rem; }
+
+    /* Panels & Controls */
+    .section-panel {
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;
+    }
+    .control-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: flex-end; }
+    .control-group { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; min-width: 200px; }
+    label { font-size: 0.85rem; font-weight: bold; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    
+    select, input, textarea {
+      width: 100%; padding: 0.75rem; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 4px; font-size: 1rem; outline: none; box-sizing: border-box;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+    
+    /* Specific Textareas */
+    .prompt-box { height: 160px; background: #020617; color: #38bdf8; font-family: monospace; resize: vertical; margin-bottom: 1rem; }
+    .ai-paste-box { height: 120px; border-color: var(--warning); margin-bottom: 1rem; background: rgba(245, 158, 11, 0.05); }
+    .ai-paste-box::placeholder { color: rgba(245, 158, 11, 0.5); }
+    
+    button {
+      background: var(--accent); color: white; border: none;
+      padding: 0.75rem 1.5rem; font-size: 1rem; font-weight: bold;
+      border-radius: 4px; cursor: pointer; transition: background 0.2s;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.success { background: var(--success); }
+    button.next-btn { background: var(--warning); color: #000; width: 100%; margin-top: 1rem; font-size: 1.1rem; }
+    button.next-btn:hover { background: #d97706; }
+    
+    #customTimeWrap { display: none; }
+    
+    /* Progress Bar */
+    .progress { display: flex; gap: 0.5rem; margin-bottom: 2rem; }
+    .dot { height: 8px; flex: 1; background: var(--border); border-radius: 4px; transition: 0.3s; }
+    .dot.active { background: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <h1>🏆 2026 World Cup AI Betting Chain</h1>
+
+  <div class="eli5-box">
+    <h2>👶 How this works</h2>
+    <p style="margin:0; font-size:0.95rem; color:var(--muted);">We have to spoon-feed the AI. You will generate a prompt, paste it into ChatGPT, and then <strong>paste ChatGPT's answer back into this app</strong> so it can build the next step perfectly.</p>
+  </div>
+
+  <div class="progress">
+    <div class="dot active" id="dot1"></div>
+    <div class="dot" id="dot2"></div>
+    <div class="dot" id="dot3"></div>
+  </div>
+
+  <div id="step1" class="step-container active">
+    <div class="section-panel">
+      <h3>Step 1: Pre-Match Baseline (1 hour before game)</h3>
+      <p style="color: var(--muted); font-size: 0.9rem;">Select the teams to force the AI to look up the real starting lineups and tactical formations.</p>
+      
+      <div class="control-row">
+        <div class="control-group">
+          <label>Home Team</label>
+          <select id="teamA" onchange="generateStep1()"></select>
+        </div>
+        <div class="control-group" style="flex: 0; align-items: center; justify-content: center; font-weight: bold; color: var(--muted); padding-bottom: 0.5rem;">VS</div>
+        <div class="control-group">
+          <label>Away Team</label>
+          <select id="teamB" onchange="generateStep1()"></select>
+        </div>
+      </div>
+      
+      <label>1. Copy this prompt to your AI:</label>
+      <textarea id="prompt1" class="prompt-box" readonly></textarea>
+      <button onclick="copyToClipboard('prompt1', this)">📋 Copy Step 1 Prompt</button>
+
+      <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+        <label style="color: var(--warning);">2. Paste the AI's response here:</label>
+        <textarea id="aiResponse1" class="ai-paste-box" placeholder="Paste what ChatGPT/Claude replied with here..."></textarea>
+        <button class="next-btn" onclick="goToStep(2)">Proceed to Live Match (Step 2) ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="step2" class="step-container">
+    <div class="section-panel">
+      <h3>Step 2: The Live In-Play Quant (During the game)</h3>
+      <p style="color: var(--muted); font-size: 0.9rem;">The game has started. Feed the AI the live eye-test so it can adjust its baseline and predict the next 15 minutes.</p>
+      
+      <div class="control-row">
+        <div class="control-group">
+          <label>Match Time</label>
+          <select id="matchTime" onchange="toggleCustomTime(); generateStep2()">
+            <option value="5">5 Minutes (Early Intent)</option>
+            <option value="20">20 Minutes (Tactical Settlement)</option>
+            <option value="30">30 Minutes (First Half Momentum)</option>
+            <option value="Halftime">Halftime (Strategic Overhaul)</option>
+            <option value="60">60 Minutes (Fatigue & Subs)</option>
+            <option value="custom">Custom Minute...</option>
+          </select>
+        </div>
+        <div class="control-group" id="customTimeWrap">
+          <label>Enter Minute</label>
+          <input type="number" id="customTime" value="67" oninput="generateStep2()">
+        </div>
+        <div class="control-group">
+          <label>Live Game State</label>
+          <select id="gameState" onchange="generateStep2()">
+            <option value="0-0, Playing as Expected">0-0, Playing as Expected</option>
+            <option value="Favorite scored an early goal">Favorite scored an early goal</option>
+            <option value="Underdog scored an early goal">Underdog scored an early goal</option>
+            <option value="Heavy Underdog Pressure">Heavy Underdog Pressure</option>
+            <option value="Unexpected Red Card/Injury">Unexpected Red Card/Injury</option>
+          </select>
+        </div>
+      </div>
+      
+      <label>1. Copy this prompt to your AI:</label>
+      <textarea id="prompt2" class="prompt-box" readonly></textarea>
+      <button onclick="copyToClipboard('prompt2', this)">📋 Copy Step 2 Prompt</button>
+
+      <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+        <label style="color: var(--warning);">2. Paste the AI's prediction here:</label>
+        <textarea id="aiResponse2" class="ai-paste-box" placeholder="Paste the AI's live betting prediction here..."></textarea>
+        <button class="next-btn" onclick="goToStep(3)">Audit the Prediction (Step 3) ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="step3" class="step-container">
+    <div class="section-panel">
+      <h3>Step 3: The Risk Auditor (Before you bet)</h3>
+      <p style="color: var(--muted); font-size: 0.9rem;">Never trust the AI's first prediction. This step forces it to play Devil's Advocate against the prediction you just pasted.</p>
+      
+      <label>Copy this final prompt to your AI:</label>
+      <textarea id="prompt3" class="prompt-box" readonly></textarea>
+      <button onclick="copyToClipboard('prompt3', this)">📋 Copy Step 3 Prompt</button>
+
+      <button class="next-btn" style="background: var(--bg); color: var(--text); border: 1px solid var(--border);" onclick="goToStep(1)">⟲ Start Over for New Match</button>
+    </div>
+  </div>
+
+  <script>
+    const teams = [
+      "Argentina", "Brazil", "France", "England", "Spain", "Germany", 
+      "Portugal", "Netherlands", "Italy", "Belgium", "USA", "Mexico", 
+      "Canada", "Uruguay", "Colombia", "Japan", "South Korea", "Morocco"
+    ];
+
+    window.onload = function() {
+      const selectA = document.getElementById('teamA');
+      const selectB = document.getElementById('teamB');
+      teams.sort().forEach(team => {
+        selectA.add(new Option(team, team)); selectB.add(new Option(team, team));
+      });
+      selectA.value = "Mexico"; selectB.value = "South Africa";
+      generateStep1();
+    };
+
+    function toggleCustomTime() {
+      const isCustom = document.getElementById('matchTime').value === 'custom';
+      document.getElementById('customTimeWrap').style.display = isCustom ? 'flex' : 'none';
+      generateStep2();
+    }
+
+    // Step Navigation Logic
+    function goToStep(stepNum) {
+      // Basic validation so user doesn't skip without pasting
+      if (stepNum === 2 && document.getElementById('aiResponse1').value.trim() === "") {
+        alert("Please paste the AI's response before moving to Step 2!");
+        return;
+      }
+      if (stepNum === 3 && document.getElementById('aiResponse2').value.trim() === "") {
+        alert("Please paste the AI's prediction before moving to Step 3!");
+        return;
+      }
+
+      // Hide all, show target
+      document.querySelectorAll('.step-container').forEach(el => el.classList.remove('active'));
+      document.getElementById('step' + stepNum).classList.add('active');
+
+      // Update progress dots
+      document.getElementById('dot1').classList.toggle('active', stepNum >= 1);
+      document.getElementById('dot2').classList.toggle('active', stepNum >= 2);
+      document.getElementById('dot3').classList.toggle('active', stepNum >= 3);
+
+      // Generate prompts just in time
+      if (stepNum === 2) generateStep2();
+      if (stepNum === 3) generateStep3();
+      
+      window.scrollTo(0,0);
+    }
+
+    function generateStep1() {
+      const tA = document.getElementById('teamA').value;
+      const tB = document.getElementById('teamB').value;
+      document.getElementById('prompt1').value = `ROLE: Elite Football Tactical Analyst.
+TASK: Browse the live web for the final confirmed starting XIs, tactical formations, and breaking news (injuries/quotes) from the last 24 hours for [ ${tA} ] vs [ ${tB} ]. 
+
+OUTPUT: 
+1. Tactical Matchup: How ${tA}'s formation directly interacts with ${tB}'s setup.
+2. Player Chemistry: Note established partnerships and specific mismatch zones.
+3. Baseline Prediction: Expected game flow before kickoff.`;
+    }
+
+    function generateStep2() {
+      const tA = document.getElementById('teamA').value;
+      const tB = document.getElementById('teamB').value;
+      const state = document.getElementById('gameState').value;
+      const aiBaseline = document.getElementById('aiResponse1').value.substring(0, 300) + "... (truncated)";
+      
+      let time = document.getElementById('matchTime').value;
+      if (time === 'custom') time = document.getElementById('customTime').value + " Minutes";
+      else if (time !== 'Halftime') time = time + " Minutes";
+
+      // Notice how we inject the previous response into the new prompt context
+      document.getElementById('prompt2').value = `ROLE: Live In-Play Betting Quant.
+CONTEXT: Here is your pre-match baseline: "${aiBaseline}"
+
+TASK: We are now [ ${time} ] into the match between ${tA} and ${tB}. 
+Here is the live data/eye-test I am seeing: 
+- Current State: ${state}
+
+OUTPUT:
+1. Deviations: How does this live data deviate from your baseline expectations?
+2. Momentum: Based on the time and game state, who controls the flow?
+3. Predictive Output: Calculate the highest-probability event for the next 15 minutes (Next Goal, Over 1.5 Cards, Total Corners).`;
+    }
+
+    function generateStep3() {
+      // Injects the prediction they just pasted
+      const aiPrediction = document.getElementById('aiResponse2').value.substring(0, 300) + "... (truncated)";
+      
+      document.getElementById('prompt3').value = `ROLE: Ruthless Sportsbook Risk Manager.
+CONTEXT: You just predicted this: "${aiPrediction}"
+
+TASK: Audit your own prediction. Assume it is a trap designed to lose me money. 
+
+OUTPUT:
+1. Variance Check: Identify the biggest piece of missing context that ruins your prediction.
+2. The Counter-Narrative: Build the strongest possible case for why the EXACT OPPOSITE of your prediction will happen. 
+3. Final Verdict: Green light (high value), Yellow light (wait 10 mins), or Red light (do not bet).`;
+    }
+
+    function copyToClipboard(id, btn) {
+      navigator.clipboard.writeText(document.getElementById(id).value).then(() => {
+        const text = btn.innerText;
+        btn.innerText = "✓ Copied!"; btn.classList.add("success");
+        setTimeout(() => { btn.innerText = text; btn.classList.remove("success"); }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
